@@ -30,11 +30,23 @@ export const CAN_MATERIALS = {
     envMapIntensity: 1.2,
   },
   Water: {
-    transmission: 1, // refracts the can behind each droplet
+    transmission: 1, // refracts the can behind each droplet (see WATER_LITE for phones)
     thickness: 0.002,
     ior: 1.33,
     roughness: 0.02,
     metalness: 0,
     envMapIntensity: 2,
   },
+}
+
+// Phones: refraction needs a second render of the whole scene every frame, which is what
+// makes the can stutter on a mobile GPU. Glossy see-through drops read the same at that size.
+export const WATER_LITE = {
+  transmission: 0,
+  transparent: true,
+  opacity: 0.55,
+  depthWrite: false,
+  roughness: 0.04,
+  metalness: 0,
+  envMapIntensity: 2.6,
 }

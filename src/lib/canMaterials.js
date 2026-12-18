@@ -1,4 +1,5 @@
-import { CAN_MATERIALS } from '@/config/canLook'
+import { CAN_MATERIALS, WATER_LITE } from '@/config/canLook'
+import { isTouchDevice } from '@/lib/device'
 
 /**
  * Lights-off spotlight pool, shared by every can material. The top of the can sits
@@ -20,6 +21,7 @@ export function tuneCanMaterials(scene) {
     const m = o.material
     const overrides = CAN_MATERIALS[m.name]
     if (overrides) Object.assign(m, overrides)
+    if (m.name === 'Water' && isTouchDevice()) Object.assign(m, WATER_LITE)
     if (!m.userData.spotPatched) {
       m.userData.spotPatched = true
       m.onBeforeCompile = addSpotFalloff

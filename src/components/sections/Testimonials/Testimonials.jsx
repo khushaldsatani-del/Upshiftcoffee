@@ -25,7 +25,16 @@ export default function Testimonials() {
   const names = useRef()
   const story = useRef()
   const [index, setIndex] = useState(0)
+  const [near, setNear] = useState(false) // the big photos load once the section is close
   const t = TESTIMONIALS[index]
+
+  // (a CSS background loads as soon as it's on the page, wherever it is: on a slow
+  // connection the three scene photos would compete with the page's own scripts)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '150% 0px' })
+    io.observe(root.current)
+    return () => io.disconnect()
+  }, [])
 
   // the next story, on a timer (restarted whenever one is picked)
   useEffect(() => {
@@ -70,7 +79,7 @@ export default function Testimonials() {
       <div className={styles.viewport} aria-hidden="true">
         <div ref={track} className={styles.track} style={{ width: `${N * 100}%` }}>
           {TESTIMONIALS.map((s) => (
-            <div key={s.name} className={styles.slide} style={{ '--img': `url(${s.image})`, '--tone': s.tone }}>
+            <div key={s.name} className={styles.slide} style={{ '--img': near ? `url(${s.image})` : 'none', '--tone': s.tone }}>
               <div className={styles.zoom}>
                 <div className={styles.photo} />
                 {/* lights off: the photo becomes a dark duotone in its can's colour */}
@@ -103,7 +112,7 @@ export default function Testimonials() {
 
         <div ref={story} key={index} className={styles.story} aria-live="polite">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img data-in className={styles.portrait} src={t.mini} alt={`${t.name} with Upshift`} />
+          <img data-in className={styles.portrait} src={t.mini} alt={`${t.name} with Upshift`} loading="lazy" />
           <blockquote className={styles.quote}>
             {t.quote.split(' ').map((w, i) => (
               <span key={i} data-in className={styles.word}>
@@ -129,7 +138,7 @@ export default function Testimonials() {
             onClick={() => setIndex(i)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.mini} alt="" />
+            <img src={s.mini} alt="" loading="lazy" />
           </button>
         ))}
       </div>

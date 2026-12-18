@@ -1,0 +1,126 @@
+/* Full-screen loader: paper colour, the cup mark filling with coffee, a big counter. */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #f3eee7;
+  color: #231a14;
+  clip-path: inset(0 0 0 0);
+  /* failsafe without JavaScript (or if it never arrives): step aside after 30 s */
+  animation: failsafe 0.6s ease 30s forwards;
+}
+@keyframes failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* the page underneath stays put while it's up (works before the scripts load, too) */
+:global(html:has([data-loader])) {
+  overflow: hidden;
+}
+
+.mark {
+  position: relative;
+  width: min(30vw, 21svh);
+  aspect-ratio: 935 / 1423;
+}
+.mark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ghost {
+  opacity: 0.14;
+}
+/* the filled mark, revealed from the bottom up as the count rises */
+.fillClip {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(100% 0 0 0);
+  will-change: clip-path;
+}
+.fillInk {
+  color: #3a2216;
+}
+
+.foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 1.2vw 1.6vw;
+}
+.count {
+  display: flex;
+  align-items: flex-start;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(5rem, 15vw, 17rem);
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.count small {
+  font-size: 0.32em;
+  margin: 0.08em 0 0 0.08em;
+}
+.note {
+  max-width: 14rem;
+  font-size: max(0.72rem, 0.62vw);
+  letter-spacing: 0.08em;
+  text-align: right;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgb(35 26 20 / 0.1);
+}
+.bar {
+  position: absolute;
+  inset: 0;
+  background: #c3001b;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* lights off */
+:global(html[data-theme='dark']) .loader {
+  background: #0a0605;
+  color: #f6eee8;
+}
+:global(html[data-theme='dark']) .fillInk {
+  color: #ffffff;
+}
+:global(html[data-theme='dark']) .track {
+  background: rgb(255 255 255 / 0.1);
+}
+:global(html[data-theme='dark']) .bar {
+  background: #ff3b30;
+}
+
+@media (max-width: 767px) {
+  .mark {
+    width: 34vw;
+  }
+  .foot {
+    padding: 0 16px 22px;
+  }
+  .count {
+    font-size: 28vw;
+  }
+  .note {
+    max-width: 9rem;
+    font-size: 0.66rem;
+  }
+}

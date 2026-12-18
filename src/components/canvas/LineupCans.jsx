@@ -1,7 +1,6 @@
 'use client'
 
 import { Suspense, useLayoutEffect, useMemo, useRef } from 'react'
-import { useFirstScroll } from '@/lib/useFirstScroll'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Center, useGLTF } from '@react-three/drei'
 import { CAN } from '@/config/hero'
@@ -56,11 +55,7 @@ export default function LineupCans() {
   const others = FLAVOURS.map((_, i) => i).filter((i) => i !== index)
   useFrame((_, delta) => stepTurns(delta)) // free-rotate: throws slow down, or cans head home
 
-  // the lineup is screens below the hero: its cans (other flavours' models) wait for the
-  // first scroll, so a visitor who only sees the hero doesn't download them
-  const armed = useFirstScroll()
-  if (!armed) return null
-
+  // (the models are already in memory: the loader downloads all three before the page shows)
   return (
     <>
       {others.map((i, slot) => (

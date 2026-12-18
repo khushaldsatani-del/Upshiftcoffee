@@ -1,4 +1,7 @@
+import { preload } from 'react-dom'
 import Navbar from '@/components/layout/Navbar/Navbar'
+import Loader from '@/components/ui/Loader/Loader'
+import { FLAVOURS } from '@/data/flavours'
 import ScrollStage from '@/components/layout/ScrollStage/ScrollStage'
 import Hero from '@/components/sections/Hero/Hero'
 import ProductSection from '@/components/sections/ProductSection/ProductSection'
@@ -11,8 +14,12 @@ import Newsletter from '@/components/sections/Newsletter/Newsletter'
 import Footer from '@/components/layout/Footer/Footer'
 
 export default function Home() {
+  // start the hero can's model while the scripts are still on their way (the loader's own
+  // download then picks up this same request)
+  preload(FLAVOURS[0].model, { as: 'fetch', crossOrigin: 'anonymous' })
   return (
     <>
+      <Loader />
       <Navbar />
       <main id="main">
         <ScrollStage>

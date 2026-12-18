@@ -334,6 +334,10 @@
 @media (max-width: 767px) {
   .slide {
     --title-shop: 1;
+    /* a portrait screen already crops the wide photo to its middle (cover by height), so
+       the desktop zoom would blow the can up to fill the screen and bury the name behind it */
+    --zoom-shop: 1.04;
+    --zoom-product: 0.9;
   }
   .img {
     object-position: var(--focus);
@@ -344,6 +348,12 @@
     top: calc(var(--nav-h, 3rem) + 0.5rem);
     font-size: 17vw;
     line-height: 0.86;
+  }
+  /* on a phone the name sits over the photo's darker top: a lighter tone of the flavour
+     colour keeps it readable (on the wide screen it's darker than the bright wall) */
+  [data-state='shop'] .title {
+    color: color-mix(in srgb, var(--flavour) 70%, #fff);
+    opacity: 0.4;
   }
   .hint {
     left: 8px;

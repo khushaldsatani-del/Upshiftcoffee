@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '@/store/useTheme'
 
 /**
@@ -268,10 +268,21 @@ function createPour() {
 
 export default function FlowImage({ src, flow, clean, focus = [0.5, 0.5], className = '', alt = '' }) {
   const canvas = useRef()
+  const box = useRef()
   const focusX = focus[0]
   const focusY = focus[1]
+  // Nothing downloads until the section is about a screen away: on a slow connection the
+  // photos would otherwise compete with what the top of the page needs. (A plain
+  // loading="lazy" isn't enough: browsers start "lazy" images several screens early.)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '100% 0px' })
+    io.observe(box.current)
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
+    if (!near) return
     const el = canvas.current
     const gl = el.getContext('webgl2', { antialias: false, alpha: false })
     // no WebGL, or reduced motion: the still photo underneath stays
@@ -399,15 +410,18 @@ export default function FlowImage({ src, flow, clean, focus = [0.5, 0.5], classN
       ro.disconnect()
       gl.deleteProgram(prog)
     }
-  }, [src, flow, clean, focusX, focusY])
+  }, [near, src, flow, clean, focusX, focusY])
 
   return (
-    <div className={className}>
+    <div ref={box} className={className}>
       {/* the still photo underneath: shows at once, and stays if WebGL isn't available */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={src}
+        src={near ? src : undefined}
         alt={alt}
+        // far down the page: fetched as it comes near, not alongside the page's scripts
+        loading="lazy"
+        decoding="async"
         style={{
           position: 'absolute',
           inset: 0,

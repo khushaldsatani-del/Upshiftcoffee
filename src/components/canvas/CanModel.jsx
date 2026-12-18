@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Center, useGLTF } from '@react-three/drei'
-import { useFirstScroll } from '@/lib/useFirstScroll'
+import { markModelReady, useLoad } from '@/store/useLoad'
 import { MathUtils } from 'three'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { CAN, headlineAnchor } from '@/config/hero'
@@ -30,6 +30,7 @@ const { lerp } = MathUtils
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const smooth = (t) => t * t * (3 - 2 * t)
 const frameError = { reported: false }
+const LINEUP_LAND_MOBILE = 0.42 // phones: landed once the range section's top is 42% down the screen
 /**
  * How far a section has risen into view, measured from the page itself right now:
  * 0 when its top is at the bottom of the screen, 1 when its top reaches the top (or,
@@ -37,7 +38,7 @@ const frameError = { reported: false }
  * means it's never stale, whatever loads or shifts and however fast you scroll.
  */
 const els = {}
-function liveProgress(selector, clampToEnd) {
+function liveProgress(selector, clampToEnd, endAt = 0) {
   const el = (els[selector] ||= document.querySelector(selector))
   if (!el || !el.isConnected) {
     els[selector] = null
@@ -47,7 +48,7 @@ function liveProgress(selector, clampToEnd) {
   const y = window.scrollY
   const top = el.getBoundingClientRect().top + y // where the section starts on the page
   const start = top - vh
-  let end = top
+  let end = top - vh * endAt // endAt: finish when the top is this far down the screen (0 = at the top)
   if (clampToEnd) end = Math.min(end, document.documentElement.scrollHeight - vh)
   return MathUtils.clamp((y - start) / Math.max(1, end - start), 0, 1)
 }
@@ -98,7 +99,6 @@ export default function CanModel({ pointer }) {
   const swap = useRef() // flavour-change spin
   const models = useRef([])
   const [initial] = useState(() => useFlavour.getState().index)
-  const armed = useFirstScroll() // the other flavours' models load on the first scroll
   // shown: the can being shown; from: the can fading out over it (-1 = none), fade 0 → 1
   const swapState = useRef({
     shown: initial,
@@ -153,9 +153,12 @@ export default function CanModel({ pointer }) {
   const by = (size.height / 2 - B.y) * px
   const bScale = (B.canH * px) / canH
 
-  // Intro: rise up from below the fold.
+  // Intro: rise up from below the fold, as the loader lifts away.
   useGSAP(() => {
-    gsap.from(intro.current.position, { y: -1.5, duration: 1.6, ease: 'expo.out', delay: 0.15 })
+    const rise = () => gsap.fromTo(intro.current.position, { y: -1.5 }, { y: 0, duration: 1.6, ease: 'expo.out', delay: 0.15 })
+    if (useLoad.getState().done) return void rise()
+    intro.current.position.y = -1.5
+    return useLoad.subscribe((s, prev) => s.done && !prev.done && rise())
   }, [])
 
   // Flavour change: one quick turn, swapping the model when it's edge-on.
@@ -250,7 +253,10 @@ export default function CanModel({ pointer }) {
 
       // Range section rising: drop down into the last card, flipping forward on the way,
       // and settle upright, front on. Once there it rides along with the card.
-      const lineupNow = liveProgress('[data-scroll="lineup"]', true) ?? scrollState.lineup
+      // (on phones the whole row of cards is in view long before the section's top reaches
+      // the top of the screen, so the can lands earlier: it's settled in its card by the time
+      // you'd stop to look, never left hanging half-flipped outside it)
+      const lineupNow = liveProgress('[data-scroll="lineup"]', true, size.width < 768 ? LINEUP_LAND_MOBILE : 0) ?? scrollState.lineup
       landing.current = follow(landing.current, lineupNow, delta)
       scrollState.l = landing.current
       const q = easeInOut(landing.current)
@@ -355,11 +361,11 @@ export default function CanModel({ pointer }) {
           <group ref={intro}>
             <group ref={inner}>
               <group ref={swap}>
-                {/* each flavour loads on its own, so the first can shows without waiting for the rest;
-                    the others join on the first scroll (nobody can switch flavour before that) */}
+                {/* each flavour loads on its own; all three are ready (on the GPU, shaders compiled)
+                    before the loader lifts, so switching or scrolling never stalls on a first upload */}
                 {URLS.map((url, i) => (
                   <group key={url} ref={(el) => (models.current[i] = el)} visible={i === initial}>
-                    {(i === initial || armed) && (
+                    {(
                       <Suspense fallback={null}>
                         <FlavourCan url={url} scale={scale} />
                       </Suspense>
@@ -391,7 +397,11 @@ function FlavourCan({ url, scale }) {
         .flat()
         .forEach((m) => Object.values(m).forEach((v) => v?.isTexture && gl.initTexture(v)))
     })
-    gl.compileAsync(scene, camera, root).catch(() => {})
+    let live = true
+    gl.compileAsync(scene, camera, root)
+      .catch(() => {})
+      .finally(() => live && markModelReady())
+    return () => void (live = false)
   }, [scene, gl, camera, root])
   return (
     <Center scale={scale}>

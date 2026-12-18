@@ -22,7 +22,11 @@ export default function SmoothScroll({ children }) {
     <ReactLenis
       root
       ref={lenisRef}
-      options={{ autoRaf: false, lerp: 0.085, wheelMultiplier: 0.9 }}
+      // syncTouch: on phones the page is scrolled from the same frame loop that draws the
+      // 3D can, instead of natively on the browser's own scroll thread. Without it the page
+      // moves first and the can catches up a frame or more later, so it trails behind its
+      // section (and slips out of its card) while you swipe.
+      options={{ autoRaf: false, lerp: 0.085, wheelMultiplier: 0.9, syncTouch: true, syncTouchLerp: 0.1, touchInertiaExponent: 1.7 }}
       onScroll={() => ScrollTrigger.update()}
     >
       {children}
