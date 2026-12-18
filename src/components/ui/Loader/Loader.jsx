@@ -60,6 +60,7 @@ export default function Loader() {
     const leave = () => {
       leaving = true
       gsap.ticker.remove(tick)
+      useLoad.setState({ lifting: true }) // the can starts rising in as the curtain goes up
       const finish = () => {
         useLoad.setState({ done: true })
         setGone(true)
@@ -67,8 +68,8 @@ export default function Loader() {
       if (reduce) return gsap.to(root.current, { opacity: 0, duration: 0.3, onComplete: finish })
       gsap
         .timeline({ onComplete: finish })
-        .to(root.current.querySelectorAll('[data-out]'), { yPercent: -60, opacity: 0, duration: 0.5, ease: 'power3.in', stagger: 0.04 }, 0.15)
-        .to(root.current, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, 0.35)
+        .to(root.current.querySelectorAll('[data-out]'), { yPercent: -60, opacity: 0, duration: 0.45, ease: 'power3.in', stagger: 0.04 }, 0)
+        .to(root.current, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut' }, 0.15)
     }
 
     const tick = (time, deltaMs) => {
@@ -80,8 +81,10 @@ export default function Loader() {
       const speed = target >= 1 ? 2.2 : 3.5
       if (target > shown) shown = Math.min(target, shown + Math.max((target - shown) * speed * dt, target >= 1 ? 0.6 * dt : 0))
       draw(shown)
-      if (shown >= 0.9999 && !leaving) gsap.delayedCall(0.25, leave)
-      if (shown >= 0.9999) leaving = true
+      if (shown >= 0.9999 && !leaving) {
+        leaving = true
+        gsap.delayedCall(0.15, leave)
+      }
     }
     gsap.ticker.add(tick)
     return () => gsap.ticker.remove(tick)

@@ -31,6 +31,12 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const smooth = (t) => t * t * (3 - 2 * t)
 const frameError = { reported: false }
 const LINEUP_LAND_MOBILE = 0.42 // phones: landed once the range section's top is 42% down the screen
+// Phones: the hero spot and the red section's spot are almost the same place on a tall
+// screen, so a straight move barely shifts the can while the whole section slides past
+// (it looks left behind in the hero). Instead it rises with your swipe as the hero
+// scrolls away, peaking near the top, then drops into its place as the red section arrives.
+const PHONE_FLIGHT = { peakAt: 0.42, peakY: 0.3 } // peak: at 42% of the trip, centre 30% down the screen
+const easeOut = (t) => 1 - (1 - t) ** 1.4 // starts close to the finger's speed, slows into the peak
 /**
  * How far a section has risen into view, measured from the page itself right now:
  * 0 when its top is at the bottom of the screen, 1 when its top reaches the top (or,
@@ -153,12 +159,13 @@ export default function CanModel({ pointer }) {
   const by = (size.height / 2 - B.y) * px
   const bScale = (B.canH * px) / canH
 
-  // Intro: rise up from below the fold, as the loader lifts away.
+  // Intro: rise up from below the fold the moment the loader starts lifting away (not
+  // after it has gone), so the can is already arriving as the page is revealed.
   useGSAP(() => {
-    const rise = () => gsap.fromTo(intro.current.position, { y: -1.5 }, { y: 0, duration: 1.6, ease: 'expo.out', delay: 0.15 })
-    if (useLoad.getState().done) return void rise()
+    const rise = () => gsap.fromTo(intro.current.position, { y: -1.5 }, { y: 0, duration: 1.3, ease: 'expo.out' })
+    if (useLoad.getState().lifting || useLoad.getState().done) return void rise()
     intro.current.position.y = -1.5
-    return useLoad.subscribe((s, prev) => s.done && !prev.done && rise())
+    return useLoad.subscribe((s, prev) => s.lifting && !prev.lifting && rise())
   }, [])
 
   // Flavour change: one quick turn, swapping the model when it's edge-on.
@@ -236,11 +243,17 @@ export default function CanModel({ pointer }) {
         useFlavour.getState().select(0, 1, { quiet: true })
 
       // Path: A → B with an upward arc, coming toward the camera mid-way.
-      stage.current.position.set(
-        lerp(ax, bx, e),
-        lerp(ay, by, e) + mid * PP.midLift * canH,
-        mid * PP.midZ,
-      )
+      // (phones: up with the swipe, then down into the red section; see PHONE_FLIGHT)
+      let pathY = lerp(ay, by, e) + mid * PP.midLift * canH
+      if (anchor.mobile) {
+        const peakY = (size.height / 2 - size.height * PHONE_FLIGHT.peakY) * px
+        const k = PHONE_FLIGHT.peakAt
+        pathY =
+          e < k
+            ? lerp(ay, peakY, easeOut(e / k))
+            : lerp(peakY, by, easeInOut((e - k) / (1 - k)))
+      }
+      stage.current.position.set(lerp(ax, bx, e), pathY, mid * PP.midZ)
       stage.current.scale.setScalar(lerp(1, bScale, e))
 
       // Two full spins about the can's axis while it travels, plus a lean that peaks mid-way.
@@ -315,7 +328,7 @@ export default function CanModel({ pointer }) {
       // (following it from the hero spot to the product spot).
       const hNow = lerp(canH, B.canH * px, e)
       CAN_SPOT.uSpot.value = darkMix.current
-      CAN_SPOT.uSpotTop.value = lerp(ay, by, e) + hNow * 0.55
+      CAN_SPOT.uSpotTop.value = (anchor.mobile ? pathY : lerp(ay, by, e)) + hNow * 0.55
       CAN_SPOT.uSpotH.value = hNow * 1.05
       // in the range section every can stands at the same height, each under its own lamp
       if (card) {
