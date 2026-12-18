@@ -1,0 +1,197 @@
+/* Measured from the reference (2000px wide): near-black fading to deep red, the title one
+   line (cap height ~5.4vw), a serif line left, the right half from 50%: socials and
+   support columns, then the form (fields ~2.9vw caps on hairlines). */
+.page {
+  position: relative;
+  overflow: hidden;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + 2.4vw) 0.8vw 2vw;
+  background: linear-gradient(180deg, #120d0b 0%, #1a0b08 45%, #2b0403 100%);
+  color: #f4f0ec;
+}
+.title,
+.grid {
+  position: relative;
+}
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.26em;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 7.3vw;
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.word {
+  display: inline-flex;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+.char {
+  display: inline-block;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 6vw;
+}
+.lead {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: max(1.3rem, 1.45vw);
+  line-height: 1.08;
+}
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+}
+.colTitle {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: max(1.05rem, 1.05vw);
+  font-weight: 400;
+}
+.links {
+  margin-top: 1.6vw;
+  display: grid;
+  gap: 0.55vw;
+  font-size: max(0.72rem, 0.56vw);
+}
+.links a {
+  transition: opacity 0.2s;
+}
+.links a:hover {
+  opacity: 0.6;
+}
+.small {
+  margin-top: 1.6vw;
+  font-size: max(0.72rem, 0.56vw);
+}
+
+.form {
+  margin-top: 6vw;
+}
+.field {
+  position: relative;
+  display: block;
+}
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  padding: 0.6vw 0 0.3vw;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: #f4f0ec;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: max(1.6rem, 2.9vw);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.field input::placeholder {
+  color: rgb(244 240 236 / 0.38);
+}
+.message textarea {
+  min-height: max(5rem, 4.3vw);
+  padding-top: 0.9vw;
+  resize: vertical;
+  font-family: var(--font-sans), sans-serif;
+  font-size: max(0.78rem, 0.6vw);
+  text-transform: none;
+}
+.message textarea::placeholder {
+  color: rgb(244 240 236 / 0.38);
+}
+.rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgb(244 240 236 / 0.22);
+  transform-origin: 0 50%;
+  transition: background-color 0.3s;
+}
+.field:focus-within .rule {
+  background: rgb(244 240 236 / 0.75);
+}
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-top: max(1.2rem, 1.5vw);
+  font-size: max(0.7rem, 0.56vw);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.tick input {
+  width: 1.1em;
+  height: 1.1em;
+  accent-color: #f4f0ec;
+}
+.submit {
+  margin-top: max(1.2rem, 1.5vw);
+  padding: 0 2.2em;
+  height: max(2.4rem, 1.8vw);
+  border-radius: 2px;
+  background: #3a2a22;
+  color: #fff;
+  font-size: max(0.7rem, 0.56vw);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.submit:hover {
+  background: #f4f0ec;
+  color: #231a14;
+}
+.thanks {
+  margin-top: 6vw;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: max(1.6rem, 2.9vw);
+  text-transform: uppercase;
+}
+/* lights off: deeper black, ember light, the fields glow when you're in them */
+:global(html[data-theme='dark']) .page {
+  background: linear-gradient(180deg, #050404 0%, #0d0505 50%, #1f0302 100%);
+}
+:global(html[data-theme='dark']) .title {
+  text-shadow: 0 0 1.4vw rgb(255 70 50 / 0.3);
+}
+:global(html[data-theme='dark']) .field:focus-within .rule {
+  background: #ff6a4d;
+  box-shadow: 0 0 12px rgb(255 80 50 / 0.8);
+}
+:global(html[data-theme='dark']) .submit {
+  background: #ff3b30;
+  box-shadow: 0 0 22px rgb(255 60 40 / 0.35);
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: calc(var(--nav-h) + 2rem) 16px 3rem;
+  }
+  .title {
+    font-size: 15vw;
+    line-height: 0.92;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+  .cols {
+    grid-template-columns: 1fr 1fr;
+  }
+  .form {
+    margin-top: 2.5rem;
+  }
+}

@@ -1,0 +1,14 @@
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  background:
+    radial-gradient(circle calc(var(--size) * 0.35) at var(--gx, 25%) var(--gy, 30%), color-mix(in srgb, var(--glow) 22%, transparent), transparent 70%),
+    radial-gradient(circle var(--size) at var(--gx, 25%) var(--gy, 30%), color-mix(in srgb, var(--glow) 10%, transparent), transparent 70%);
+}
+:global(html[data-theme='dark']) .glow {
+  opacity: 1;
+}

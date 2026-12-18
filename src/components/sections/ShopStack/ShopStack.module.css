@@ -1,0 +1,26 @@
+.stack {
+  position: relative;
+  color: #fff;
+}
+
+/* "Shop now" beside the cursor */
+.disc {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 4.1rem;
+  height: 4.1rem;
+  border-radius: 50%;
+  background: rgb(20 8 6 / 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1;
+  text-transform: uppercase;
+  pointer-events: none;
+}

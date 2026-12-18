@@ -1,0 +1,53 @@
+/* Measured from the reference (2000px wide): warm light grey, a three-line display
+   headline top-left (cap height ~5.1vw), the product card top-right. */
+.section {
+  position: relative;
+  z-index: 1;
+  min-height: max(22rem, 28.5vw);
+  padding: 3.2vw 0.9vw 4vw;
+  background: #e4e0dc;
+  color: #231a14;
+  transition:
+    background-color 1s ease,
+    color 1s ease;
+}
+.inner {
+  will-change: transform, opacity;
+}
+.title {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 7.25vw;
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+.line {
+  display: block;
+}
+.card {
+  position: absolute;
+  top: 3vw;
+  right: 0.8vw;
+}
+
+/* lights off */
+:global(html[data-theme='dark']) .section {
+  background: #0b0908;
+  color: #ece6df;
+}
+@media (max-width: 767px) {
+  .section {
+    min-height: 0;
+    padding: 2.5rem 16px 2rem;
+  }
+  .title {
+    font-size: 18vw;
+  }
+  .card {
+    position: static;
+    margin-top: 1.5rem;
+  }
+}

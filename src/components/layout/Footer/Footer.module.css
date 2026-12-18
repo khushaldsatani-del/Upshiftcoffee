@@ -1,0 +1,153 @@
+/* Measured from the reference (2000px wide): warm grey page, the roundel top-left,
+   columns starting at the half, the wordmark spanning the full width near the bottom. */
+.footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: calc(var(--nav-h, 3rem) * 1.05) 0.8vw 1.3vw;
+  background: #e4e0dc;
+  color: #231a14;
+  overflow: hidden;
+  transition:
+    background-color 1s ease,
+    color 1s ease;
+}
+.top {
+  display: flex;
+  justify-content: flex-end;
+}
+.cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 50%;
+  padding-left: 0.25vw;
+}
+.colTitle {
+  margin-bottom: 1.4vw;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: max(1.05rem, 1.05vw);
+  font-weight: 400;
+}
+.col ul {
+  list-style: none;
+}
+.col li + li {
+  margin-top: 0.35vw;
+}
+.link {
+  position: relative;
+  font-size: max(0.66rem, 0.56vw);
+}
+.link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.link:hover::after {
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+}
+
+/* the wordmark, edge to edge */
+.word {
+  position: relative;
+  margin-top: auto;
+}
+.wordmark {
+  display: inline-block; /* so its width is the word's, for the edge-to-edge fit */
+  white-space: nowrap;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 27.5vw;
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.035em;
+  color: #0d0907;
+}
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.04em 0 0.06em;
+}
+.letter {
+  display: inline-block;
+}
+
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.6vw;
+  padding: 0 0.8vw;
+  font-size: max(0.62rem, 0.55vw);
+}
+
+/* ---------- Lights off: a dark floor under one warm lamp ----------
+   The canvas fills the footer with the letters, cans and beans as toys (FooterPlay). It
+   draws its own wordmark, so the HTML one steps aside (kept for its size and for screen
+   readers). Links and text sit above the toys. */
+.footer > :not(canvas) {
+  position: relative;
+  z-index: 1;
+}
+.play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+:global(html[data-theme='dark']) .footer {
+  background: #0a0605;
+  color: #ece6df;
+}
+:global(html[data-theme='dark']) .footer:has(.play) .wordmark {
+  visibility: hidden;
+}
+:global(html[data-theme='dark']) .colTitle {
+  color: #f1e6d8;
+}
+:global(html[data-theme='dark']) .link {
+  color: #c9b8a4;
+  transition: color 0.3s;
+}
+:global(html[data-theme='dark']) .link:hover {
+  color: #fff3e0;
+}
+:global(html[data-theme='dark']) .bottom {
+  color: #c9b8a4;
+}
+
+@media (max-width: 767px) {
+  .footer {
+    min-height: 0;
+    padding: calc(var(--nav-h, 3rem) + 1rem) 16px 1rem;
+  }
+  .top {
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .cols {
+    width: 100%;
+    padding: 0;
+  }
+  .colTitle {
+    margin-bottom: 0.8rem;
+  }
+  .col li + li {
+    margin-top: 0.4rem;
+  }
+  .word {
+    margin-top: 3rem;
+  }
+  .bottom {
+    padding: 0;
+    margin-top: 1rem;
+  }
+}

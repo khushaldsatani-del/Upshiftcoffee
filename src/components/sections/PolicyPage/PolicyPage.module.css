@@ -1,0 +1,77 @@
+/* Measured from the reference (2000px wide): a white page, the title one line across
+   (cap height ~5.4vw, first cap line ~5.3vw down), the text in serif ~1vw below it. */
+.page {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--nav-h) + 2.4vw) 0.8vw 9vw;
+  background: #fbfaf9;
+  color: #231a14;
+  transition:
+    background-color 0.9s ease,
+    color 0.7s ease;
+}
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.26em;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 7.3vw;
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.word {
+  display: inline-flex;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+.char {
+  display: inline-block;
+}
+.body {
+  max-width: 72vw;
+  margin-top: 6vw;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: max(1.05rem, 1.02vw);
+  line-height: 1.05;
+}
+.body p + p {
+  margin-top: 1em;
+}
+
+.title,
+.body {
+  position: relative;
+}
+/* lights off: a dark room, the title lit warm from above, the text in soft light */
+:global(html[data-theme='dark']) .page {
+  background: radial-gradient(ellipse 80% 60% at 30% 0%, #1b120d 0%, #070505 70%);
+  color: var(--color-ink);
+}
+:global(html[data-theme='dark']) .char {
+  color: transparent;
+  background: linear-gradient(180deg, #fff6ea 10%, #ffcf9a 60%, #e98a4a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+:global(html[data-theme='dark']) .title {
+  filter: drop-shadow(0 0 1.6vw rgb(255 140 60 / 0.28));
+}
+:global(html[data-theme='dark']) .body {
+  color: rgb(244 236 228 / 0.78);
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: calc(var(--nav-h) + 2rem) 16px 4rem;
+  }
+  .title {
+    font-size: 15vw;
+    line-height: 0.92;
+  }
+  .body {
+    max-width: none;
+    margin-top: 2.5rem;
+    line-height: 1.25;
+  }
+}

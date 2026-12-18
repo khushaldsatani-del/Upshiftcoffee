@@ -1,0 +1,59 @@
+.switcher {
+  display: flex;
+  gap: 1.25rem;
+}
+
+/* sized like the reference: larger tiles, the unselected ones slightly dimmed */
+.box {
+  position: relative;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--box);
+  outline: 1px solid transparent;
+  outline-offset: 4px;
+  opacity: 0.6;
+  transform: scale(0.86); /* the others step back... */
+  transition:
+    outline-color 0.4s,
+    opacity 0.4s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.box:hover {
+  opacity: 0.9;
+  transform: scale(0.9);
+}
+.box[aria-pressed='true'] {
+  opacity: 1;
+  transform: scale(1.08); /* ...while the chosen one grows forward */
+}
+.box[aria-pressed='true'] {
+  outline-color: rgb(255 255 255 / 0.75);
+}
+/* lights off: dark tiles, the selected one rimmed in its flavour's light colour */
+:global(html[data-theme='dark']) .box {
+  background: rgb(255 255 255 / 0.05);
+}
+:global(html[data-theme='dark']) .box[aria-pressed='true'] {
+  outline-color: color-mix(in srgb, var(--accent) 85%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.box:focus-visible {
+  outline-color: #fff;
+}
+
+.img {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+@media (max-width: 767px) {
+  .switcher {
+    gap: 0.9rem;
+  }
+  .box {
+    width: 5rem;
+    height: 5rem;
+  }
+}

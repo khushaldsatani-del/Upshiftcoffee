@@ -1,0 +1,276 @@
+.section {
+  position: relative;
+  z-index: 1; /* slides over the sticky hero */
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  color: #fff;
+  background: #0b0605;
+  box-shadow: 0 -30px 60px rgb(0 0 0 / 0.18); /* soft edge as it rides over the hero */
+}
+
+/* One flavour's background, like the reference: the can's own colour at the top, deepening
+   down through darker shades of the same hue to almost black at the bottom */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--flavour);
+  background-image: linear-gradient(
+    180deg,
+    var(--flavour) 0%,
+    color-mix(in srgb, var(--flavour) 84%, #000) 30%,
+    color-mix(in srgb, var(--flavour) 50%, #000) 62%,
+    color-mix(in srgb, var(--flavour) 14%, #000) 100%
+  );
+}
+/* a new flavour slides in smoothly from the left */
+.sweep {
+  animation: sweep 1.2s cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+/* the silent swap back to red while the section scrolls away: just a soft fade */
+.fade {
+  animation: fade 0.6s ease both;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* hit area over the can for dragging it round (the 3D layer ignores the pointer) */
+.grab {
+  position: absolute;
+  left: calc(var(--pose-x) * 100%);
+  top: calc(var(--pose-y) * 100%);
+  width: calc(var(--pose-h) * 60svh);
+  height: calc(var(--pose-h) * 110svh);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: pan-y; /* vertical swipes still scroll the page on touch screens */
+  user-select: none;
+}
+.grab:active {
+  cursor: grabbing;
+}
+
+/* ---------- Lights off ---------- */
+.ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #050304;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+:global(html[data-theme='dark']) .ambient {
+  opacity: 1;
+}
+/* the flavour's own colour as a soft glow behind the can and along the bottom */
+.glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 30% 42% at 69% 47%, color-mix(in srgb, var(--flavour) 30%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 85% 100%, color-mix(in srgb, var(--flavour) 34%, transparent), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 20% 105%, color-mix(in srgb, var(--flavour) 20%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% 50%, transparent 40%, rgb(0 0 0 / 0.55));
+  transition: background 0.9s ease;
+}
+:global(html[data-theme='dark']) .title {
+  color: #f5f1ed;
+  text-shadow:
+    0 0 0.09em color-mix(in srgb, var(--accent) 50%, transparent),
+    0 0 0.35em color-mix(in srgb, var(--accent) 35%, transparent);
+}
+:global(html[data-theme='dark']) .label {
+  opacity: 0.65;
+}
+
+.title {
+  position: absolute;
+  left: 1vw;
+  transition:
+    color 0.8s ease,
+    text-shadow 0.8s ease;
+  /* cap line at ~5.8% of the height, like the reference */
+  top: calc(5.8% - var(--title-cap-offset));
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: var(--title-size);
+  font-weight: 400;
+  line-height: var(--title-lh);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* each line masks its letters, so they roll in and out of view */
+.line {
+  display: block;
+  overflow: hidden;
+  padding: 0.1em 0.04em;
+  margin: -0.1em -0.04em;
+}
+.char {
+  display: inline-block;
+}
+/* the outgoing title rides on top of the incoming one, in the same place */
+.titleOut {
+  pointer-events: none;
+}
+.titleOut .char {
+  animation: charOut 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation-delay: calc(var(--i) * 22ms);
+}
+.titleIn .char {
+  animation: charIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(0.12s + var(--i) * 32ms);
+}
+.titleFadeOut {
+  pointer-events: none;
+  animation: fade 0.8s ease reverse both;
+}
+.titleFadeIn {
+  animation: fade 0.8s ease both;
+}
+@keyframes charOut {
+  to {
+    transform: translateY(-108%) rotate(-3deg);
+    opacity: 0;
+  }
+}
+@keyframes charIn {
+  from {
+    transform: translateY(108%) rotate(5deg);
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+.kicker,
+.brand {
+  position: absolute;
+  top: 45.5%;
+  font-size: 0.8rem;
+}
+.kicker {
+  left: 0.95rem;
+}
+.brand {
+  right: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.mark {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* three columns on the quarter lines, as in the reference */
+.facts {
+  position: absolute;
+  top: 56.5%;
+  left: 0.95rem;
+  right: 0.95rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.fact {
+  max-width: 11.5rem; /* short lines, like the reference, so text clears the can */
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+.fact:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.fact:nth-child(3) {
+  max-width: 7.5rem; /* the can starts just right of this column */
+  animation-delay: 0.12s;
+}
+.name {
+  margin-bottom: 0.7rem;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.4rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.label {
+  margin-bottom: 0.65rem;
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+.card {
+  position: absolute;
+  top: 3.3rem;
+  right: 0.95rem;
+}
+
+.switcher {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    animation-duration: 0.01s;
+  }
+}
+
+@media (max-width: 767px) {
+  .grab {
+    left: 60%;
+    top: 53%;
+    width: 24svh;
+    height: 44svh;
+  }
+  .title {
+    left: 16px;
+    top: calc(9.5% - var(--title-cap-offset));
+    font-size: var(--title-size-m);
+  }
+  .kicker,
+  .brand,
+  .card {
+    display: none;
+  }
+  .facts {
+    top: auto;
+    bottom: 7.75rem;
+    grid-template-columns: 1fr;
+  }
+  .fact:not(:first-child) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .char,
+  .fact {
+    animation: none;
+  }
+}

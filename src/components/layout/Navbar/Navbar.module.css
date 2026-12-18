@@ -1,0 +1,108 @@
+.navbar {
+  position: fixed;
+  transition: color 0.8s ease;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--nav-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 0.95rem;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+}
+.right {
+  justify-content: flex-end;
+}
+
+.link {
+  font-size: 0.8rem;
+  font-weight: 400;
+  transition: opacity 0.2s;
+}
+.link:hover {
+  opacity: 0.55;
+}
+
+.logo {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 600;
+  font-optical-sizing: auto;
+  font-size: 1.75rem;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  transition: text-shadow 1s ease;
+}
+/* Over the coloured product section the navbar turns white */
+:global(html[data-nav='inverse']) .navbar {
+  color: #fff;
+}
+
+/* Lights off: the wordmark glows softly out of the dark */
+:global(html[data-theme='dark']) .logo {
+  text-shadow:
+    0 0 12px rgb(255 244 234 / 0.45),
+    0 0 34px rgb(255 46 99 / 0.3);
+}
+.logo sup {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.26em;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: 2.4em;
+  margin-left: 0.08em;
+}
+
+/* menu open (phones): the navbar sits on the menu panel, in its colours */
+:global(html[data-menu='open']) .navbar {
+  color: var(--color-ink);
+}
+
+/* Phones: logo on the left; on the right only the lights switch and the menu button */
+@media (max-width: 767px) {
+  .navbar {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0 0.8rem;
+  }
+  .logo {
+    order: -1;
+    margin-right: auto;
+    font-size: 1.4rem;
+  }
+  .links {
+    display: none;
+  }
+  /* frosted bar once scrolled: the logo and switches stay readable over any section */
+  .navbar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    transition:
+      opacity 0.4s ease,
+      background-color 0.6s ease;
+    background: color-mix(in srgb, var(--color-bg) 74%, transparent);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    border-bottom: 1px solid var(--color-line);
+  }
+  :global(html[data-scrolled='1']) .navbar::before {
+    opacity: 1;
+  }
+  :global(html[data-nav='inverse']) .navbar::before {
+    background: rgb(12 6 4 / 0.28);
+    border-bottom-color: rgb(255 255 255 / 0.12);
+  }
+  :global(html[data-menu='open']) .navbar::before {
+    opacity: 0;
+  }
+  .group {
+    gap: 0.6rem;
+  }
+}

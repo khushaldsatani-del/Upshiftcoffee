@@ -1,0 +1,19 @@
+.cta {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 2.2rem;
+  padding: 0 2.2em;
+  height: max(2.6rem, 2.1vw);
+  border-radius: 2px;
+  background: #2e221b;
+  color: #fff;
+  font-size: max(0.75rem, 0.62vw);
+  transition: background-color 0.3s;
+}
+.cta:hover {
+  background: #c3001b;
+}
+:global(html[data-theme='dark']) .cta {
+  background: #ff9a3c;
+  color: #1a0f0a;
+}

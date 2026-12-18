@@ -1,0 +1,148 @@
+/* Measured from the reference (2000px wide): a white band with the sunburst, then a
+   light-grey panel: serif title, small line, a display-size email field on a rule. */
+.section {
+  position: relative;
+  z-index: 2;
+  color: #231a14;
+}
+.band {
+  display: flex;
+  align-items: center;
+  height: max(3.5rem, 4.3vw);
+  padding: 0 0.8vw;
+  background: #fbfaf9;
+}
+.mark {
+  display: inline-flex;
+  color: #231a14;
+  --sunburst-core: #fbfaf9;
+}
+.panel {
+  position: relative;
+  padding: 1.3vw 0.8vw 5vw;
+  background: #f2f1f0;
+}
+.title {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: max(1.3rem, 1.45vw);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.sub {
+  margin-top: 0.7vw;
+  font-size: max(0.66rem, 0.55vw);
+}
+.form {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.2vw 0 0.6vw;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #231a14;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: max(1.6rem, 2.6vw);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.input::placeholder {
+  color: #b6b2ae;
+  transition: color 0.4s;
+}
+.input:focus::placeholder {
+  color: #d2cecb;
+}
+.submit {
+  flex: none;
+  padding: 0 1.3vw;
+  height: max(2rem, 1.75vw);
+  background: #3a2a22;
+  color: #fff;
+  font-size: max(0.66rem, 0.56vw);
+  transition: background-color 0.3s;
+}
+.submit:hover {
+  background: #1d140f;
+}
+.thanks {
+  padding: 0.2vw 0 0.6vw;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: max(1.6rem, 2.6vw);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.field {
+  position: relative;
+  margin-top: 0.9vw;
+}
+.rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #231a14;
+  transform-origin: 0 50%;
+}
+.field:focus-within .rule {
+  height: 2px;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* lights off */
+:global(html[data-theme='dark']) .section {
+  color: #ece6df;
+}
+:global(html[data-theme='dark']) .band {
+  background: #0b0908;
+}
+:global(html[data-theme='dark']) .mark {
+  color: #ece6df;
+  --sunburst-core: #0b0908;
+}
+:global(html[data-theme='dark']) .panel {
+  background: #121010;
+}
+:global(html[data-theme='dark']) .input {
+  color: #ece6df;
+}
+:global(html[data-theme='dark']) .input::placeholder {
+  color: #4f4945;
+}
+:global(html[data-theme='dark']) .rule {
+  background: #ece6df;
+}
+:global(html[data-theme='dark']) .submit {
+  background: #ece6df;
+  color: #0b0908;
+}
+
+@media (max-width: 767px) {
+  .band,
+  .panel {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .panel {
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+  }
+  .form {
+    flex-wrap: wrap;
+    padding-bottom: 0.8rem;
+  }
+  .input {
+    flex-basis: 100%;
+  }
+}

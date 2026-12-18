@@ -1,0 +1,212 @@
+/* Lights on: warm paper, ink outline, coffee lens. Lights off: black, neon. */
+.credits {
+  position: relative;
+  overflow: hidden;
+  padding: 4vw 0.8vw 3vw;
+  background: #f3eee7;
+  color: #231a14;
+  --line: rgb(35 26 20 / 0.55);
+  --lens-fill: #5a3522;
+  --accent: #c3001b;
+  transition:
+    background-color 0.9s ease,
+    color 0.7s ease;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2rem;
+}
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: max(0.72rem, 0.62vw);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.kicker svg {
+  color: var(--accent);
+  --sunburst-core: transparent;
+  animation: spin 12s linear infinite;
+}
+.roles {
+  display: flex;
+  gap: 2.4vw;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: max(1rem, 1.2vw);
+}
+.roles small {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.55em;
+  vertical-align: 0.5em;
+}
+
+/* the name: an outline, and the same letters filled, seen only through the lens */
+.name {
+  --lx: 20%;
+  --ly: 50%;
+  position: relative;
+  margin-top: 2.2vw;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 12.6vw;
+  font-weight: 400;
+  line-height: 0.86;
+  text-transform: uppercase;
+  cursor: crosshair;
+}
+.outline,
+.fill {
+  display: flex;
+  flex-direction: column;
+}
+.outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--line);
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(circle 15vw at var(--lx) var(--ly), #000 0%, #000 55%, transparent 72%);
+  mask-image: radial-gradient(circle 15vw at var(--lx) var(--ly), #000 0%, #000 55%, transparent 72%);
+}
+.fill .letter {
+  color: var(--lens-fill);
+}
+.word {
+  display: block;
+  white-space: nowrap;
+}
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+.letter {
+  display: inline-block;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* the email */
+.contact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.4vw;
+  margin-top: 3.5vw;
+}
+.mail {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2vw;
+  padding: 1.1vw 2vw 1.1vw 2.2vw;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #231a14;
+  color: #fbf6f0;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: max(1.1rem, 2vw);
+  isolation: isolate;
+}
+/* a wash of colour rises through the button on hover */
+.mail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  transform: translateY(101%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mail:hover::before {
+  transform: none;
+}
+.arrow {
+  display: inline-block;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mail:hover .arrow {
+  transform: translate(0.2em, -0.2em) rotate(45deg);
+}
+.copy {
+  padding: 0.9em 1.4em;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: max(0.72rem, 0.62vw);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.copy:hover {
+  background: currentColor;
+}
+.copy:hover span {
+  color: #f3eee7;
+}
+
+/* ---------- lights off: black, neon ---------- */
+:global(html[data-theme='dark']) .credits {
+  background: radial-gradient(ellipse 90% 70% at 50% 30%, #140707 0%, #030202 70%);
+  color: #f6eee8;
+  --line: rgb(255 120 100 / 0.38);
+  --lens-fill: #ff3b30;
+  --accent: #ff4b3e;
+}
+:global(html[data-theme='dark']) .fill {
+  filter: drop-shadow(0 0 1.2vw rgb(255 60 40 / 0.55));
+}
+:global(html[data-theme='dark']) .kicker svg {
+  filter: drop-shadow(0 0 5px #ff3b30);
+}
+:global(html[data-theme='dark']) .mail {
+  background: #ff3b30;
+  color: #fff;
+  box-shadow:
+    0 0 24px rgb(255 60 40 / 0.45),
+    0 0 60px rgb(255 60 40 / 0.2);
+}
+:global(html[data-theme='dark']) .mail::before {
+  background: #fff;
+}
+:global(html[data-theme='dark']) .mail:hover {
+  color: #c3001b;
+}
+:global(html[data-theme='dark']) .copy:hover span {
+  color: #030202;
+}
+
+@media (max-width: 767px) {
+  .credits {
+    padding: 3rem 16px 2.5rem;
+  }
+  .top {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .name {
+    font-size: 19vw;
+    margin-top: 1.5rem;
+  }
+  .contact {
+    margin-top: 2rem;
+    gap: 0.8rem;
+  }
+  .mail {
+    padding: 0.9rem 1.2rem;
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kicker svg {
+    animation: none;
+  }
+}

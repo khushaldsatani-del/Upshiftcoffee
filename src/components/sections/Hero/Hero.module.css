@@ -1,0 +1,91 @@
+.hero {
+  /* sticky: stays put while the product section slides up over it */
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+}
+
+/* Lights off: a faint cool haze around the stage and a deep vignette */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 45% 60% at 50% 55%, rgb(120 160 210 / 0.05), transparent 70%),
+    radial-gradient(ellipse 85% 75% at 50% 50%, transparent 50%, rgb(0 0 0 / 0.7));
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+:global(html[data-theme='dark']) .hero::before {
+  opacity: 1;
+  transition-delay: 0.3s;
+}
+
+.title {
+  position: absolute;
+  z-index: 1;
+  /* Values set from HEADLINE in src/config/hero.js; top is placed by the cap line */
+  left: var(--title-left);
+  top: calc(var(--title-cap-top) - var(--title-cap-offset));
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: var(--title-size);
+  font-weight: 400;
+  line-height: var(--title-lh);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Lights off: the headline steps aside so the spotlit can owns the stage */
+:global(html[data-theme='dark']) .title {
+  opacity: 0;
+  transform: translateY(-0.12em);
+  transition:
+    opacity 0.5s ease,
+    transform 0.8s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.title {
+  transition:
+    opacity 0.9s ease 0.35s,
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #0b0605;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.promo {
+  position: absolute;
+  z-index: 3;
+  right: 0.75rem;
+  bottom: 0.75rem;
+}
+
+@media (max-width: 767px) {
+  .title {
+    left: var(--title-left-m);
+    top: calc(var(--title-cap-top-m) - var(--title-cap-offset));
+    font-size: var(--title-size-m);
+  }
+  .line > span {
+    display: block;
+  }
+  .promo {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+}

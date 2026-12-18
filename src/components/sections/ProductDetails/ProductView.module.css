@@ -1,0 +1,335 @@
+/* Measured from the reference (2000px wide). */
+
+/* ---------- Built for performance ---------- */
+.performance {
+  position: sticky; /* stays put while the sequence slides over it */
+  top: 0;
+  z-index: 1;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  background: #1d1714;
+  color: #fff;
+}
+.performanceBg {
+  position: absolute;
+  inset: 0;
+}
+.performanceBg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.38) 55%, rgb(0 0 0 / 0.6) 100%);
+}
+.cover {
+  object-fit: cover;
+}
+.performanceText {
+  position: absolute;
+  left: 0.8vw;
+  right: 0.8vw;
+  bottom: max(1.6rem, 2.6vw);
+  max-width: 46vw;
+}
+.kicker {
+  font-size: max(0.66rem, 0.55vw);
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.performanceTitle {
+  margin-top: 0.4vw;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: max(1.6rem, 2.3vw);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.performanceCopy {
+  margin-top: 1.2vw;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: max(1.05rem, 1.72vw);
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+.stats {
+  display: flex;
+  gap: max(2.4rem, 4.2vw);
+  margin-top: max(2.2rem, 3.6vw);
+}
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.stat dt {
+  margin-top: 0.3vw;
+  font-size: max(0.66rem, 0.55vw);
+  text-transform: uppercase;
+}
+.stat dd {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35vw;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: max(2.4rem, 3.45vw);
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.stat small {
+  font-family: var(--font-sans), sans-serif;
+  font-size: max(0.55rem, 0.42vw);
+  line-height: 1;
+  padding-bottom: 0.2vw;
+}
+
+/* ---------- The three-picture sequence ---------- */
+.sequence {
+  position: relative;
+  z-index: 2;
+  height: calc(var(--steps) * 100svh);
+  background: #271c16;
+  color: #fff;
+}
+.sequenceStage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+}
+.lines {
+  position: absolute;
+  left: 0.8vw;
+  top: 15.8%;
+  font-size: max(1.25rem, 1.55vw);
+  font-weight: 500;
+  line-height: 1.17;
+  letter-spacing: -0.005em;
+}
+.lines li {
+  color: rgb(255 255 255 / 0.55);
+  transition: color 0.6s ease;
+}
+.lines li[data-on] {
+  color: #fff;
+}
+/* placed, sized and moved from Sequence.jsx */
+.frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  overflow: hidden;
+  background: #21170f;
+  will-change: transform;
+}
+.frameImg {
+  object-fit: cover;
+}
+/* the bean is a cut-out: no box of its own, it sits right on the section's colour */
+.frame[data-bean],
+:global(html[data-theme='dark']) .frame[data-bean] {
+  background: transparent;
+}
+/* the bean: a cut-out, laid on the roast colour at an angle, with a soft shadow */
+.frame[data-bean] .frameImg {
+  object-fit: contain;
+  padding: 16% 14% 22%;
+  rotate: -24deg;
+  filter: drop-shadow(-2.2vw 2.4vw 1.4vw rgb(0 0 0 / 0.55));
+}
+
+/* ---------- The pinned product panel ---------- */
+.dock {
+  position: fixed;
+  right: 0.65vw;
+  bottom: 0.65vw;
+  z-index: 6;
+  width: max(22rem, 28.3vw);
+  color: #fff;
+}
+/* the drawers start below the screen and slide up as you scroll */
+.slider {
+  --reveal: 0;
+  --extras: 0px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  transform: translateY(calc(var(--extras) * (1 - var(--reveal))));
+}
+.extras {
+  align-self: stretch;
+}
+.extras {
+  padding: 0 0.3vw;
+}
+.drawer {
+  border-bottom: 1px solid rgb(255 255 255 / 0.55);
+}
+.drawer button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: max(0.9rem, 1.1vw) 0 max(0.6rem, 0.7vw);
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: max(1.1rem, 1.45vw);
+  text-align: left;
+}
+.drawer svg {
+  width: 0.55em;
+  transition: rotate 0.35s ease;
+}
+.drawer[data-open] svg {
+  rotate: 180deg;
+}
+.drawerBody {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.drawerBody p {
+  overflow: hidden;
+  font-size: max(0.75rem, 0.62vw);
+  line-height: 1.35;
+  opacity: 0.85;
+}
+.drawer[data-open] .drawerBody {
+  grid-template-rows: 1fr;
+}
+.drawer[data-open] .drawerBody p {
+  padding-bottom: 0.9rem;
+}
+.guarantee {
+  padding: max(1.4rem, 2vw) 0 0.2vw;
+  font-size: max(0.72rem, 0.56vw);
+  line-height: 1.2;
+}
+.guarantee small {
+  display: block;
+  margin-top: 0.35vw;
+  font-size: inherit;
+  opacity: 0.8;
+}
+
+/* ---------- Lights off ---------- */
+.torch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+  /* the dark room, with a hole for the beam */
+  background: radial-gradient(
+    circle max(15rem, 24vw) at var(--mx, 53%) var(--my, 42%),
+    rgb(6 3 2 / 0) 0%,
+    rgb(6 3 2 / 0.35) 38%,
+    rgb(6 3 2 / 0.86) 72%,
+    rgb(6 3 2 / 0.96) 100%
+  );
+}
+/* warm light where it falls */
+.torch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle max(11rem, 17vw) at var(--mx, 53%) var(--my, 42%),
+    color-mix(in srgb, var(--light) 38%, transparent),
+    transparent 70%
+  );
+  mix-blend-mode: soft-light;
+}
+:global(html[data-theme='dark']) .torch {
+  opacity: 1;
+}
+:global(html[data-theme='dark']) .performanceBg {
+  filter: saturate(1.15) contrast(1.08);
+}
+:global(html[data-theme='dark']) .stat dd {
+  color: color-mix(in srgb, var(--light) 55%, #fff);
+  text-shadow:
+    0 0 0.6vw color-mix(in srgb, var(--light) 70%, transparent),
+    0 0 2.2vw color-mix(in srgb, var(--light) 40%, transparent);
+}
+:global(html[data-theme='dark']) .performanceTitle {
+  text-shadow: 0 0 1.4vw rgb(255 255 255 / 0.25);
+}
+
+/* the gallery: black walls, one lit picture */
+.halo {
+  position: absolute;
+  left: 33.75vw;
+  width: 40.75vw;
+  top: 15.2%;
+  bottom: 0;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, color-mix(in srgb, var(--light) 32%, transparent), transparent 75%);
+  filter: blur(3vw);
+  transform: scale(1.35);
+  pointer-events: none;
+}
+:global(html[data-theme='dark']) .sequence {
+  background: #0a0706;
+}
+:global(html[data-theme='dark']) .halo {
+  opacity: 1;
+}
+:global(html[data-theme='dark']) .frame {
+  background: #0d0907;
+  filter: brightness(calc(0.28 + 0.72 * var(--lit, 1))) grayscale(calc(0.85 * (1 - var(--lit, 1))));
+}
+:global(html[data-theme='dark']) .lines li {
+  color: rgb(255 255 255 / 0.28);
+}
+:global(html[data-theme='dark']) .lines li[data-on] {
+  color: #fff;
+  text-shadow:
+    0 0 0.5vw color-mix(in srgb, var(--light) 85%, transparent),
+    0 0 1.6vw color-mix(in srgb, var(--light) 55%, transparent);
+}
+/* the panel's drawers: a hairline in the flavour's light */
+:global(html[data-theme='dark']) .drawer {
+  border-bottom-color: color-mix(in srgb, var(--light) 45%, transparent);
+}
+
+@media (max-width: 767px) {
+  .halo {
+    left: 4vw;
+    width: 92vw;
+    top: 34%;
+  }
+  .performanceText {
+    left: 16px;
+    right: 16px;
+    max-width: none;
+    bottom: 2rem;
+  }
+  .stats {
+    gap: 1.6rem;
+  }
+  .lines {
+    left: 16px;
+    top: calc(var(--nav-h) + 1.5rem);
+  }
+  /* phones: the panel stays with the first screen (it would cover everything else) */
+  .dock {
+    position: absolute;
+    top: 0;
+    bottom: auto;
+    right: 12px;
+    width: calc(100vw - 24px);
+    height: calc(100svh - 12px);
+    display: flex;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+  .slider {
+    width: 100%;
+    transform: none;
+    pointer-events: auto;
+  }
+  .extras {
+    display: none;
+  }
+}

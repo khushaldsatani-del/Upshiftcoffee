@@ -1,0 +1,405 @@
+/* Measured from the references (2000px wide shop, 1642px wide product page). */
+.slide {
+  --ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur: 1.1s;
+  --recede: 1.7s; /* the photo easing back: longer, with a soft landing */
+  /* The photos carry 18% of extra wall on every side (1.36x the photo), so:
+     shop    = the photo itself at 1.12x full-screen,
+     product = the photo at 0.84x, with its wall showing all round. */
+  --zoom-shop: 1.523;
+  --zoom-product: 1.142;
+  --title-shop: 1; /* the shop title's size relative to the product one (the reference: same) */
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  background: var(--flavour);
+  color: #fff;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+/* shop: a touch closer; product: eased back */
+.img {
+  object-fit: cover;
+  object-position: 50% 50%;
+  transform: scale(var(--zoom-shop));
+  transform-origin: var(--crop);
+  transition:
+    transform var(--recede) cubic-bezier(0.65, 0, 0.18, 1),
+    opacity 0.7s ease;
+}
+[data-state='product'] .img {
+  transform: scale(var(--zoom-product));
+}
+/* the cut-out cans that sit over the shop title; gone on the product page (title in front) */
+[data-state='product'] .front {
+  opacity: 0;
+}
+
+.title {
+  position: absolute;
+  left: 0.25vw;
+  /* the reference (2000x1020): cap height 10.5% of the screen's height, first cap line 3.7%
+     from the top, on every flavour; capped by the width so long names still fit */
+  top: calc(3.7svh - 0.06em);
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: min(14.6svh, 10.5vw);
+  font-weight: 400;
+  line-height: 0.82;
+  text-transform: uppercase;
+  transform: scale(var(--title-shop));
+  transform-origin: 0 0;
+  color: color-mix(in srgb, var(--flavour) 22%, #0a0302);
+  opacity: 0.62;
+  transition:
+    color 0.9s ease,
+    opacity 0.9s ease,
+    transform var(--dur) var(--ease);
+}
+[data-state='product'] .title {
+  transform: none;
+  color: #fff;
+  opacity: 1;
+}
+.line {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.char {
+  display: inline-block;
+}
+
+/* bottom-left: where you are, and what's next */
+.hint {
+  position: absolute;
+  left: 0.65vw;
+  bottom: max(1rem, 1.2vw);
+  display: flex;
+  align-items: flex-end;
+  gap: max(0.6rem, 0.55vw);
+  padding: 0.4rem;
+  font-size: max(0.7rem, 0.56vw);
+  line-height: 1.05;
+  text-align: left;
+}
+.marks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 0.15rem;
+}
+.marks span {
+  width: 0.8rem;
+  height: 1px;
+  background: rgb(255 255 255 / 0.5);
+}
+.marks span[data-on] {
+  width: 1.25rem;
+  background: #fff;
+}
+.hintLabel {
+  display: block;
+  opacity: 0.75;
+}
+.hintNext {
+  display: grid;
+  margin-top: 0.35rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.forShop,
+.forProduct {
+  grid-area: 1 / 1;
+  align-self: end;
+  transition: opacity 0.5s ease;
+}
+.forProduct,
+[data-state='product'] .forShop {
+  opacity: 0;
+}
+[data-state='product'] .forProduct {
+  opacity: 1;
+}
+.hint:hover .hintLabel {
+  opacity: 1;
+}
+
+/* bottom-right: the glass card, which opens up into the product panel */
+.panel {
+  position: absolute;
+  right: 0.65vw;
+  bottom: 0.65vw;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end; /* while it grows, the panel's content stays pinned bottom-right */
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: max(0.72rem, 0.56vw);
+  line-height: 1.2;
+  transition:
+    background-color 0.7s ease,
+    color 0.7s ease;
+}
+[data-state='product'] .panel {
+  background: #f1efec;
+  color: #231a14;
+}
+.card {
+  flex: none;
+  width: max(14rem, 12.5vw);
+  transition: opacity 0.35s ease;
+}
+.details {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  flex: none;
+  width: max(22rem, 28.3vw);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s ease 0.45s,
+    visibility 0s linear 0.45s;
+}
+[data-state='product'] .card {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  opacity: 0;
+}
+[data-state='product'] .details {
+  position: static;
+  opacity: 1;
+  visibility: visible;
+}
+
+.cardBody {
+  display: flex;
+  min-height: max(6.6rem, 5.5vw);
+  padding: 0.5rem 0.6rem;
+}
+.can {
+  flex: none;
+  align-self: center;
+  width: auto;
+  height: max(4.9rem, 3.8vw);
+  margin: 0 max(1.6rem, 1.4vw) 0 max(0.8rem, 0.7vw);
+}
+.info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.dim {
+  opacity: 0.7;
+}
+.buy {
+  display: grid;
+  place-items: center;
+  height: max(2.3rem, 1.85vw);
+  background: rgb(255 255 255 / 0.12);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.buy:hover {
+  background: #fff;
+  color: #231a14;
+}
+
+.detailsBody {
+  padding: max(0.4rem, 0.4vw) max(0.55rem, 0.5vw) max(0.9rem, 0.9vw);
+  font-size: max(0.78rem, 0.8vw);
+}
+.name {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: max(2rem, 3.05vw);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.offer {
+  margin-top: 0.5em;
+}
+.specs {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2.1em;
+  color: #6f6863;
+}
+.blurb {
+  margin-top: 2.1em;
+  color: #6f6863;
+}
+.bar {
+  display: flex;
+  height: max(2.9rem, 2.75vw);
+  font-size: max(0.78rem, 0.8vw);
+}
+.qty {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  width: 22%;
+  padding: 0 1em;
+  background: #c5c2bf;
+  color: #231a14;
+}
+.qty select {
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  cursor: pointer;
+}
+.qty svg {
+  position: absolute;
+  right: 1em;
+  width: 0.8em;
+  pointer-events: none;
+}
+.add {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2.2em;
+  background: #2e221b;
+  color: #fff;
+  transition: background-color 0.3s;
+}
+.add:hover {
+  background: #45342a;
+}
+
+/* pinned on the product page: its holder places it */
+.docked {
+  position: relative;
+  right: auto;
+  bottom: auto;
+}
+
+/* ---------- Lights off: one lamp over the cans, the room in darkness ---------- */
+.night {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 46% 78% at 44% 52%,
+    rgb(5 2 2 / 0) 0%,
+    rgb(5 2 2 / 0.28) 45%,
+    rgb(5 2 2 / 0.86) 82%,
+    rgb(5 2 2 / 0.95) 100%
+  );
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+:global(html[data-theme='dark']) .night {
+  opacity: 1;
+}
+:global(html[data-theme='dark']) [data-state='shop'] .title {
+  color: var(--light);
+  opacity: 0.55;
+}
+:global(html[data-theme='dark']) [data-state='shop'] .panel {
+  background: rgb(255 255 255 / 0.1);
+}
+:global(html[data-theme='dark']) [data-state='product'] .panel {
+  background: #16110f;
+  color: #f4f1ee;
+}
+:global(html[data-theme='dark']) .specs,
+:global(html[data-theme='dark']) .blurb {
+  color: #a39d97;
+}
+:global(html[data-theme='dark']) .qty {
+  background: #2c2522;
+  color: #f4f1ee;
+}
+:global(html[data-theme='dark']) .add {
+  background: var(--light);
+  color: #1a0f0a;
+}
+
+@media (max-width: 767px) {
+  .slide {
+    --title-shop: 1;
+  }
+  .img {
+    object-position: var(--focus);
+    transform-origin: 50% 50%;
+  }
+  .title {
+    left: 12px;
+    top: calc(var(--nav-h, 3rem) + 0.5rem);
+    font-size: 17vw;
+    line-height: 0.86;
+  }
+  .hint {
+    left: 8px;
+    bottom: 10px;
+  }
+  .panel {
+    right: 12px;
+    bottom: 12px;
+  }
+  .panel {
+    font-size: 0.66rem;
+  }
+  .card {
+    width: 11.4rem;
+  }
+  .cardBody {
+    min-height: 5.4rem;
+    padding: 0.4rem 0.5rem;
+  }
+  .can {
+    height: 4rem;
+    margin: 0 1.1rem 0 0.6rem;
+  }
+  .buy {
+    height: 2rem;
+  }
+  /* the open product panel: compact, so the photo keeps most of the screen */
+  .details {
+    width: calc(100vw - 24px);
+  }
+  .detailsBody {
+    padding: 0.35rem 0.5rem 0.65rem;
+    font-size: 0.7rem;
+  }
+  .name {
+    font-size: 1.55rem;
+  }
+  .offer {
+    margin-top: 0.35em;
+  }
+  .specs,
+  .blurb {
+    margin-top: 1.2em;
+  }
+  .bar {
+    height: 2.4rem;
+    font-size: 0.72rem;
+  }
+  .add {
+    padding: 0 1.4em;
+  }
+  [data-state='product'] .hint {
+    opacity: 0; /* the panel takes the bottom of the screen */
+    pointer-events: none;
+  }
+  .night {
+    background: radial-gradient(ellipse 85% 62% at 50% 52%, rgb(5 2 2 / 0) 0%, rgb(5 2 2 / 0.3) 50%, rgb(5 2 2 / 0.93) 100%);
+  }
+}

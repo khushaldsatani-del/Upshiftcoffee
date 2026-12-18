@@ -1,0 +1,38 @@
+{
+  "name": "upshift-website",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{js,jsx,css}\"",
+    "optimize:model": "npm run optimize:original-black && npm run optimize:smooth-mocha && npm run optimize:toasted-vanilla",
+    "optimize:original-black": "node scripts/simplify-water.mjs raw-assets/models/original-black.raw.glb raw-assets/models/.original-black.droplets.glb 0.0003 && gltf-transform optimize raw-assets/models/.original-black.droplets.glb public/models/original-black.glb --compress meshopt --texture-compress webp --texture-size 2048 --simplify false && rm raw-assets/models/.original-black.droplets.glb",
+    "optimize:smooth-mocha": "node scripts/simplify-water.mjs raw-assets/models/smooth-mocha.raw.glb raw-assets/models/.smooth-mocha.droplets.glb 0.0003 && gltf-transform optimize raw-assets/models/.smooth-mocha.droplets.glb public/models/smooth-mocha.glb --compress meshopt --texture-compress webp --texture-size 2048 --simplify false && rm raw-assets/models/.smooth-mocha.droplets.glb",
+    "optimize:toasted-vanilla": "node scripts/simplify-water.mjs raw-assets/models/toasted-vanilla.raw.glb raw-assets/models/.toasted-vanilla.droplets.glb 0.0003 && gltf-transform optimize raw-assets/models/.toasted-vanilla.droplets.glb public/models/toasted-vanilla.glb --compress meshopt --texture-compress webp --texture-size 2048 --simplify false && rm raw-assets/models/.toasted-vanilla.droplets.glb"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.31",
+    "matter-js": "^0.20.0",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.2",
+    "leva": "^0.10.1",
+    "prettier": "^3.10.3"
+  }
+}

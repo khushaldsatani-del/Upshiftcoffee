@@ -1,0 +1,240 @@
+/* Measured from the reference (2000px wide): title + button top-left, the list from
+   ~22% down, serif questions (~1.45vw) in a muted grey, answers in the middle column,
+   +/− boxes on the right, hairlines between rows. */
+.section {
+  position: relative;
+  z-index: 2;
+  padding: calc(var(--nav-h, 3rem) * 0.55) 0.8vw 3vw;
+  background: #fbfaf9;
+  color: #231a14;
+  transition:
+    background-color 1s ease,
+    color 1s ease;
+}
+.page {
+  overflow: hidden;
+  padding-top: calc(var(--nav-h) + 2.4vw);
+}
+.page > :not(:first-child) {
+  position: relative;
+}
+:global(html[data-theme='dark']) .page {
+  background: radial-gradient(ellipse 80% 50% at 20% 0%, #1b120d 0%, #070505 70%);
+}
+:global(html[data-theme='dark']) .page .title {
+  text-shadow: 0 0 1.2vw rgb(255 140 60 / 0.35);
+}
+.title {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: max(1.6rem, 1.85vw);
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.tchar {
+  display: inline-block;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.6vw;
+  padding: 0 1.3vw;
+  height: max(2rem, 1.75vw);
+  border-radius: 2px;
+  background: #3a2a22;
+  color: #fff;
+  font-size: max(0.66rem, 0.56vw);
+  transition: background-color 0.3s;
+}
+.cta:hover {
+  background: #1d140f;
+}
+
+.list {
+  margin-top: max(4rem, 5.2vw);
+  list-style: none;
+}
+.row {
+  position: relative;
+  padding: 0.75vw 0;
+}
+.toggle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.q {
+  max-width: 14.5em;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: max(1.15rem, 1.45vw);
+  line-height: 1.08;
+  color: #9d9794;
+  transition:
+    color 0.5s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.qmask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.qword {
+  display: inline-block;
+}
+.row:hover .q,
+.row[data-open] .q {
+  color: #231a14;
+}
+.row:hover .q {
+  transform: translateX(0.6vw);
+}
+
+/* the +/− box */
+.box {
+  position: relative;
+  flex: none;
+  width: max(2.6rem, 3.1vw);
+  aspect-ratio: 1;
+  border: 1px solid rgb(35 26 20 / 0.1);
+  border-radius: 2px;
+  background: #fff;
+  transition:
+    background-color 0.45s ease,
+    border-color 0.45s ease;
+}
+.bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  height: 1.5px;
+  margin: -0.75px 0 0 -17%;
+  background: #231a14;
+  transition: background-color 0.45s ease;
+}
+.vbar {
+  transform: rotate(90deg); /* + (GSAP lays it flat for −) */
+}
+.row:hover .box,
+.row[data-open] .box {
+  background: #231a14;
+  border-color: #231a14;
+}
+.row:hover .bar,
+.row[data-open] .bar {
+  background: #fff;
+}
+
+/* the answer: middle column, small and quiet */
+.panel {
+  height: 0;
+  overflow: hidden;
+}
+.a {
+  max-width: 36em;
+  margin-left: 50%;
+  padding: 0.4vw 4vw 0.6vw 0;
+  font-size: max(0.72rem, 0.62vw);
+  line-height: 1.45;
+  color: #7e7875;
+}
+.aword {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* hairline (drawn in), and a darker line that fills on hover */
+.rule,
+.hover {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  transform-origin: 0 50%;
+}
+.rule {
+  background: rgb(35 26 20 / 0.13);
+}
+.hover {
+  background: #231a14;
+  transform: scaleX(0);
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.row:hover .hover,
+.row[data-open] .hover {
+  transform: scaleX(1);
+}
+.row:last-child .rule,
+.row:last-child .hover {
+  display: none;
+}
+
+/* ---------- Lights off ---------- */
+:global(html[data-theme='dark']) .section {
+  background: #0b0908;
+  color: #ece6df;
+}
+:global(html[data-theme='dark']) .q {
+  color: #6f6864;
+}
+:global(html[data-theme='dark']) .row:hover .q,
+:global(html[data-theme='dark']) .row[data-open] .q {
+  color: #ece6df;
+}
+:global(html[data-theme='dark']) .box {
+  background: transparent;
+  border-color: rgb(236 230 223 / 0.14);
+}
+:global(html[data-theme='dark']) .bar {
+  background: #ece6df;
+}
+:global(html[data-theme='dark']) .row:hover .box,
+:global(html[data-theme='dark']) .row[data-open] .box {
+  background: #ece6df;
+  border-color: #ece6df;
+}
+:global(html[data-theme='dark']) .row:hover .bar,
+:global(html[data-theme='dark']) .row[data-open] .bar {
+  background: #0b0908;
+}
+:global(html[data-theme='dark']) .rule {
+  background: rgb(236 230 223 / 0.12);
+}
+:global(html[data-theme='dark']) .hover {
+  background: #ece6df;
+}
+:global(html[data-theme='dark']) .a {
+  color: #a39b96;
+}
+:global(html[data-theme='dark']) .cta {
+  background: #ece6df;
+  color: #0b0908;
+}
+
+@media (max-width: 767px) {
+  .section {
+    padding: calc(var(--nav-h, 3rem) + 1rem) 16px 2rem;
+  }
+  .row {
+    padding: 0.9rem 0;
+  }
+  .q {
+    max-width: 80%;
+  }
+  .a {
+    margin-left: 0;
+    padding: 0.6rem 0 0.2rem;
+    font-size: 0.8rem;
+  }
+}

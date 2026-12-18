@@ -1,0 +1,20 @@
+:root {
+  --color-bg: #e5e2df;
+  --color-ink: #231912;
+  --color-ink-muted: #6f6863;
+  --color-line: rgb(35 25 18 / 0.08);
+  --color-card: #eeecea;
+  --color-red: #c41e1a;
+
+  --gutter: clamp(1rem, 2.2vw, 2.5rem);
+  --nav-h: 3rem;
+}
+
+/* "Lights off" mode: near-total darkness; the neon accents match the papers */
+:root[data-theme='dark'] {
+  --color-bg: #050506;
+  --color-ink: #f4f1ee;
+  --color-ink-muted: #8b878e;
+  --color-line: rgb(255 255 255 / 0.09);
+  --color-card: #111113;
+}

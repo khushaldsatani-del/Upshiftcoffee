@@ -1,0 +1,229 @@
+/* Measured from the reference (2000px wide): headline top-left, card top-right, names at
+   ~63% height on ~18.7vw columns, portrait, a serif quote ~1.45vw, the role, and the
+   thumbnails bottom-right. */
+.section {
+  position: relative;
+  z-index: 2; /* rides up over the pinned slogan */
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  color: #fff;
+  background: #1a1411;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.track {
+  display: flex;
+  height: 100%;
+  will-change: transform;
+}
+.slide {
+  position: relative;
+  flex: 1 0 0;
+  height: 100%;
+  overflow: hidden;
+}
+.zoom {
+  position: absolute;
+  inset: 0;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  background: var(--img) center / cover no-repeat;
+}
+.photo {
+  transition: filter 1.2s ease;
+}
+/* lights off: a flat layer of the story's colour, blended onto the greyscale photo */
+.tone {
+  position: absolute;
+  inset: 0;
+  background: var(--tone);
+  mix-blend-mode: multiply; /* the brightest the photo can get is the tone itself: a dark duotone */
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+/* a soft darkening low-left so the words read on any scene */
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgb(0 0 0 / 0.38), transparent 45%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 40%);
+}
+
+.title {
+  position: absolute;
+  z-index: 1;
+  left: 0.8vw;
+  top: calc(var(--nav-h, 3rem) * 0.55);
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: max(1.6rem, 1.85vw);
+  font-weight: 400;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+.card {
+  position: absolute;
+  z-index: 1;
+  top: 2.55vw;
+  right: 0.8vw;
+}
+
+.people {
+  position: absolute;
+  z-index: 1;
+  left: 0.8vw;
+  bottom: 1.6vw;
+  width: min(60vw, 100% - 1.6vw);
+}
+.names {
+  display: flex;
+  margin-bottom: 1.1vw;
+  list-style: none;
+  white-space: nowrap;
+}
+.name {
+  flex: none;
+  width: 18.7vw;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: max(1rem, 0.95vw);
+  transition: opacity 0.8s ease;
+}
+.name[data-state='now'] {
+  opacity: 1;
+}
+.name[data-state='next'] {
+  opacity: 0.6;
+}
+.name[data-state='past'] {
+  opacity: 0;
+}
+.num {
+  margin-right: 0.3em;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.62em;
+}
+.story {
+  max-width: 20rem;
+}
+.portrait {
+  display: block;
+  width: max(4.2rem, 4.3vw);
+  aspect-ratio: 86 / 103;
+  margin-bottom: 1.6vw;
+  object-fit: cover;
+}
+.quote {
+  margin-bottom: 0.7vw;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: max(1.2rem, 1.45vw);
+  line-height: 1.08;
+  max-width: 17.5em;
+}
+.word {
+  display: inline-block;
+  white-space: pre;
+}
+.role {
+  font-size: max(0.62rem, 0.53vw);
+}
+
+.thumbs {
+  position: absolute;
+  z-index: 1;
+  right: 0.8vw;
+  bottom: 1.4vw;
+  display: flex;
+  gap: 0.45vw;
+}
+.thumb {
+  width: max(3rem, 3.1vw);
+  aspect-ratio: 62 / 66;
+  padding: 0;
+  outline: 1px solid transparent;
+  outline-offset: 2px;
+  opacity: 0.8;
+  transform: scale(0.94);
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s,
+    outline-color 0.4s;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb:hover {
+  opacity: 1;
+}
+.thumb[aria-selected='true'] {
+  opacity: 1;
+  outline-color: rgb(255 255 255 / 0.9);
+  transform: scale(1.12);
+}
+
+/* ---------- Lights off: each scene a dark duotone in its can's colour ---------- */
+/* only the pictures speak: every bit of text fades out (the thumbnails still switch stories) */
+.title,
+.card,
+.people {
+  transition:
+    opacity 0.8s ease,
+    visibility 0.8s;
+}
+:global(html[data-theme='dark']) .title,
+:global(html[data-theme='dark']) .card,
+:global(html[data-theme='dark']) .people {
+  opacity: 0;
+  visibility: hidden;
+}
+:global(html[data-theme='dark']) .photo {
+  /* greyscale, deep shadows, highlights kept: the colour layer then tints it */
+  filter: grayscale(1) contrast(1.25) brightness(0.72);
+}
+:global(html[data-theme='dark']) .tone {
+  opacity: 1;
+}
+:global(html[data-theme='dark']) .shade {
+  background:
+    linear-gradient(0deg, rgb(0 0 0 / 0.55), transparent 50%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 45%),
+    radial-gradient(ellipse 90% 80% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.5));
+}
+:global(html[data-theme='dark']) .portrait,
+:global(html[data-theme='dark']) .thumb img {
+  filter: grayscale(0.6) brightness(0.6) sepia(0.25);
+}
+:global(html[data-theme='dark']) .thumb[aria-selected='true'] img {
+  filter: grayscale(0.3) brightness(0.8) sepia(0.2);
+}
+
+@media (max-width: 767px) {
+  .title {
+    left: 16px;
+    top: calc(var(--nav-h, 3rem) + 0.75rem);
+  }
+  .people {
+    width: calc(100% - 32px);
+    left: 16px;
+    bottom: 5.5rem;
+  }
+  .name {
+    width: 42vw;
+  }
+  .thumbs {
+    right: 16px;
+    bottom: 1.2rem;
+  }
+  .card {
+    display: none;
+  }
+}
